@@ -16,6 +16,8 @@
 
 #if LV_USE_OS == LV_OS_CMSIS_RTOS2
 
+#include LV_INTTYPES_INCLUDE
+
 /*********************
  *      DEFINES
  *********************/
@@ -71,7 +73,6 @@ lv_result_t lv_thread_init(lv_thread_t * thread, const char * const name, lv_thr
 
 lv_result_t lv_thread_delete(lv_thread_t * thread)
 {
-    osThreadDetach(*thread);
     osStatus_t status = osThreadTerminate(*thread);
     if(status == osOK) {
         return LV_RESULT_OK;
@@ -83,7 +84,7 @@ lv_result_t lv_mutex_init(lv_mutex_t * mutex)
 {
     const osMutexAttr_t Thread_Mutex_attr = {
         "LVGLMutex",
-        osMutexRecursive | osMutexPrioInherit | osMutexRobust,
+        osMutexRecursive | osMutexPrioInherit,
     };
 
     *mutex = osMutexNew(&Thread_Mutex_attr);
@@ -154,7 +155,7 @@ lv_result_t lv_thread_sync_wait(lv_thread_sync_t * sync)
 {
     uint32_t ret = osEventFlagsWait(*sync, 0x01, osFlagsWaitAny, osWaitForever);
     if(ret & (1 << 31)) {
-        LV_LOG_WARN("Error: failed to wait a cmsis-rtos2 EventFlag %d", ret);
+        LV_LOG_WARN("Error: failed to wait a cmsis-rtos2 EventFlag %" PRIu32, ret);
         return LV_RESULT_INVALID;
     }
 
@@ -165,7 +166,7 @@ lv_result_t lv_thread_sync_signal(lv_thread_sync_t * sync)
 {
     uint32_t ret = osEventFlagsSet(*sync, 0x01);
     if(ret & (1 << 31)) {
-        LV_LOG_WARN("Error: failed to set a cmsis-rtos2 EventFlag %d", ret);
+        LV_LOG_WARN("Error: failed to set a cmsis-rtos2 EventFlag %" PRIu32, ret);
         return LV_RESULT_INVALID;
     }
 
